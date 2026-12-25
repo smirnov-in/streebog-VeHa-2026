@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Сопоставление функций Streebog.v с ГОСТ Р 34.11—2012</title>
+<style>
+  :root {
+    --border: #c9d1d9;
+    --head: #eef2f7;
+    --accent: #1f4e79;
+    --note: #f6f8fa;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Segoe UI", "DejaVu Sans", Arial, sans-serif;
+    margin: 32px auto;
+    max-width: 1500px;
+    padding: 0 20px 48px;
+    color: #1c2733;
+    line-height: 1.45;
+  }
+  h1 {
+    font-size: 1.55rem;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+  .subtitle {
+    color: #57606a;
+    margin-top: 0;
+    margin-bottom: 24px;
+    font-size: 0.95rem;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.86rem;
+    margin: 18px 0 28px;
+  }
+  caption {
+    caption-side: top;
+    text-align: left;
+    font-weight: 600;
+    padding-bottom: 8px;
+    color: var(--accent);
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 7px 9px;
+    vertical-align: top;
+  }
+  thead th {
+    background: var(--head);
+    text-align: left;
+    font-weight: 600;
+    position: sticky;
+    top: 0;
+  }
+  tbody tr:nth-child(even) { background: #fbfcfd; }
+  td.cat {
+    background: #f3f6fa;
+    font-weight: 600;
+    text-align: center;
+    vertical-align: middle;
+    white-space: nowrap;
+    color: var(--accent);
+  }
+  code {
+    font-family: "Cascadia Mono", "Consolas", "DejaVu Sans Mono", monospace;
+    font-size: 0.92em;
+    background: #eff2f5;
+    padding: 1px 4px;
+    border-radius: 3px;
+    white-space: nowrap;
+  }
+  .math { font-family: "Cambria Math", "DejaVu Serif", Georgia, serif; }
+  .note {
+    background: var(--note);
+    border-left: 4px solid var(--accent);
+    padding: 12px 16px;
+    margin: 18px 0;
+    font-size: 0.92rem;
+  }
+  .note h2 {
+    font-size: 1rem;
+    margin: 0 0 8px;
+    color: var(--accent);
+  }
+  .note ul { margin: 6px 0 0; padding-left: 20px; }
+  .note li { margin: 4px 0; }
+  .ok { color: #1a7f37; font-weight: 600; }
+  .partial { color: #9a6700; font-weight: 600; }
+  .none { color: #6e7781; font-weight: 600; }
+</style>
+</head>
+<body>
+
+<h1>Сопоставление функций файла <code>Streebog.v</code> с ГОСТ Р 34.11—2012</h1>
+<p class="subtitle">
+  Таблица устанавливает соответствие между определениями из <code>Streebog.v</code> и
+  обозначениями/формулами ГОСТ Р 34.11—2012 «Информационная технология.
+  Криптографическая защита информации. Функция хэширования».
+</p>
+
+<table>
+  <caption>Таблица 1. Соответствие реализованных функций спецификации</caption>
+  <thead>
+    <tr>
+      <th style="width:9%">Раздел</th>
+      <th style="width:17%">Функция в <code>Streebog.v</code> (строки)</th>
+      <th style="width:17%">Обозначение в ГОСТ</th>
+      <th style="width:8%">Пункт ГОСТ</th>
+      <th style="width:31%">Соответствие / назначение</th>
+      <th style="width:18%">Замечания</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td class="cat" rowspan="4">Представление данных</td>
+      <td><code>modulus</code> (8),<br><code>V512</code> (10)</td>
+      <td class="math">ℤ<sub>2⁵¹²</sub>, V<sub>512</sub></td>
+      <td>3.2</td>
+      <td>Множество 512-битных векторов. В файле элемент <code>V512</code> — целое число
+          <span class="math">x</span> с <span class="math">−1 &lt; x &lt; 2⁵¹²</span>,
+          то есть канонический представитель класса вычетов <span class="math">ℤ<sub>2⁵¹²</sub></span>.</td>
+      <td><span class="ok">Соответствует</span> по существу. В ГОСТ V<sub>n</sub> — двоичные векторы;
+          здесь выбран изоморфный числовой носитель.</td>
+    </tr>
+    <tr>
+      <td><code>unsigned</code> (12)</td>
+      <td class="math">Int<sub>512</sub> : V<sub>512</sub> → ℤ<sub>2⁵¹²</sub></td>
+      <td>3.2</td>
+      <td>Возвращает числовое значение 512-битного слова
+          (<span class="math">Int<sub>512</sub>(x) = Σ x<sub>i</sub>·2<sup>i</sup></span>).</td>
+      <td><span class="ok">Соответствует</span> обратному отображению к <code>repr</code>.</td>
+    </tr>
+    <tr>
+      <td><code>repr</code> (14)</td>
+      <td class="math">Vec<sub>512</sub> : ℤ<sub>2⁵¹²</sub> → V<sub>512</sub></td>
+      <td>3.2</td>
+      <td>Приводит число по модулю <span class="math">2⁵¹²</span> и упаковывает его в <code>V512</code>.</td>
+      <td><span class="ok">Соответствует</span> выбору канонического представителя;
+          по техническим причинам реализовано через <code>Z.mod</code>.</td>
+    </tr>
+    <tr>
+      <td><code>zero</code> (21)</td>
+      <td class="math">O<sup>512</sup>, IV</td>
+      <td>5.1, 8.1</td>
+      <td>Нулевой 512-битный вектор. Используется как инициализационный вектор для
+          хэш-кода 512 бит, а также как начальные <span class="math">N</span> и <span class="math">Σ</span>.</td>
+      <td><span class="ok">Соответствует</span> значению <span class="math">IV = O<sup>512</sup></span> для 512-битной функции.</td>
+    </tr>
+
+    <tr>
+      <td class="cat" rowspan="2">Арифметика</td>
+      <td><code>add</code>, инфикс <code>⊞</code> (23)</td>
+      <td class="math">+ (сложение в ℤ<sub>2⁵¹²</sub>)</td>
+      <td>3.2</td>
+      <td>Поразрядное сложение 512-битных слов по модулю <span class="math">2⁵¹²</span>.</td>
+      <td><span class="ok">Соответствует</span>. Используется, в частности, в шагах 2.4–2.5 и 3.3–3.4 алгоритма.</td>
+    </tr>
+    <tr>
+      <td><code>xor</code>, инфикс <code>⊕</code> (24)</td>
+      <td class="math">⊕</td>
+      <td>3.2, (3)</td>
+      <td>Покомпонентное сложение по модулю 2 (XOR). Через него выражается преобразование
+          <span class="math">X[k](a) = k ⊕ a</span>.</td>
+      <td><span class="ok">Соответствует</span>. Отдельная функция <span class="math">X[k]</span> не выделена,
+          используется <code>xor</code>.</td>
+    </tr>
+
+    <tr>
+      <td class="cat" rowspan="4">Кодирование и разбиение</td>
+      <td><code>toZ</code> (31)</td>
+      <td class="math">Int<sub>n</sub></td>
+      <td>3.2</td>
+      <td>Перевод списка бит в число: <span class="math">toZ [b₀; b₁; …] = Σ b<sub>i</sub>·2<sup>i</sup></span>.
+          Голова списка — младший бит.</td>
+      <td><span class="ok">Соответствует</span> <span class="math">Int<sub>n</sub></span> при
+          little-endian порядке бит в списке.</td>
+    </tr>
+    <tr>
+      <td><code>toV</code> (37)</td>
+      <td class="math">Int<sub>512</sub> с последующей канонизацией</td>
+      <td>3.2</td>
+      <td>Композиция <code>repr ∘ toZ</code>: список бит → элемент <code>V512</code>.</td>
+      <td><span class="partial">Частично</span>: в ГОСТ <span class="math">Vec</span> даёт вектор,
+          здесь — его числовой представитель.</td>
+    </tr>
+    <tr>
+      <td><code>of_nat</code> (38)</td>
+      <td class="math">вложение ℕ в ℤ<sub>2⁵¹²</sub></td>
+      <td>3.2</td>
+      <td>Вспомогательное кодирование натурального числа в <code>V512</code>.</td>
+      <td><span class="none">Прямого аналога нет</span>; техническая функция.</td>
+    </tr>
+    <tr>
+      <td><code>Zsplit</code> (42),<br><code>Zjoin</code> (49),<br><code>with_chunks</code> (55)</td>
+      <td class="math">a = a<sub>k−1</sub>‖…‖a<sub>0</sub></td>
+      <td>5.2–5.4, 6</td>
+      <td>Разбиение 512-битного слова на <span class="math">k</span> фрагментов по
+          <span class="math">512/k</span> бит (<code>Zsplit</code>), обратная сборка (<code>Zjoin</code>)
+          и применение функции к списку фрагментов (<code>with_chunks</code>).</td>
+      <td><span class="ok">Вспомогательные</span> для S, P, L. Прямых обозначений в ГОСТ нет.</td>
+    </tr>
+
+    <tr>
+      <td class="cat" rowspan="4">Параметры</td>
+      <td><code>π'</code> (61),<br><code>π</code> (87)</td>
+      <td class="math">π′ : ℤ<sub>2⁸</sub> → ℤ<sub>2⁸</sub>,<br>π = Vec₈ ∘ π′ ∘ Int₈</td>
+      <td>5.2, (1)</td>
+      <td>Нелинейная биективная подстановка (таблица из 256 значений);
+          <code>π n = π′(n)</code>.</td>
+      <td><span class="ok">Соответствует</span>. Таблица <code>π'</code> совпадает с ГОСТ.</td>
+    </tr>
+    <tr>
+      <td><code>τ'</code> (89),<br><code>τ</code> (99)</td>
+      <td class="math">τ : {0,…,63} → {0,…,63}</td>
+      <td>5.3</td>
+      <td>Перестановка байт: <code>τ n = τ′(n)</code>.</td>
+      <td><span class="ok">Соответствует</span>. Таблица <code>τ'</code> совпадает с ГОСТ.</td>
+    </tr>
+    <tr>
+      <td><code>A'</code> (101),<br><code>A</code> (119)</td>
+      <td class="math">A = (A<sub>0</sub>,…,A<sub>63</sub>)</td>
+      <td>5.4</td>
+      <td>Строки матрицы линейного преобразования над GF(2);
+          <code>A n</code> — строка с номером <span class="math">n</span>.</td>
+      <td><span class="ok">Соответствует</span>. В ГОСТ встречаются опечатки OCR;
+          в файле значения корректные.</td>
+    </tr>
+    <tr>
+      <td><code>C'</code> (121),<br><code>C</code> (135)</td>
+      <td class="math">C<sub>1</sub>,…,C<sub>12</sub></td>
+      <td>5.5</td>
+      <td>Итерационные константы. <code>C n</code> возвращает <span class="math">C<sub>n+1</sub></span>:
+          <code>C 0 = C₁</code>, …, <code>C 11 = C₁₂</code>.</td>
+      <td><span class="ok">Соответствует</span>, но индексация в файле сдвинута на 1 (с нуля).</td>
+    </tr>
+
+    <tr>
+      <td class="cat" rowspan="4">Преобразования</td>
+      <td><code>SS</code> (139)</td>
+      <td class="math">S</td>
+      <td>(4)</td>
+      <td>Побайтовая подстановка:
+          <span class="math">S(a) = π(a₆₃)‖…‖π(a₀)</span>; реализуется как
+          <code>with_chunks 64 (map π)</code>.</td>
+      <td><span class="ok">Соответствует</span>. Имя <code>SS</code> отличается от ГОСТ (S).</td>
+    </tr>
+    <tr>
+      <td><code>p</code> (142),<br><code>P</code> (145)</td>
+      <td class="math">P</td>
+      <td>(5)</td>
+      <td>Перестановка байт:
+          <span class="math">P(a) = a<sub>τ(63)</sub>‖…‖a<sub>τ(0)</sub></span>;
+          в файле <span class="math">b<sub>i</sub> = a<sub>τ(i)</sub></span>.</td>
+      <td><span class="ok">Соответствует</span>. <code>p</code> — перестановка списка,
+          <code>P</code> — на <code>V512</code>.</td>
+    </tr>
+    <tr>
+      <td><code>l</code> (148),<br><code>L</code> (153)</td>
+      <td class="math">l, L</td>
+      <td>(2), (6)</td>
+      <td>Умножение 64-битного вектора на матрицу A:
+          <span class="math">l(b) = ⊕<sub>i: b<sub>i</sub>=1</sub> A<sub>63−i</sub></span>.
+          <code>L</code> применяет <code>l</code> к восьми 64-битным словам.</td>
+      <td><span class="ok">Соответствует</span>. Учтён обратный порядок строк матрицы.</td>
+    </tr>
+    <tr>
+      <td><code>LPS</code> (156, нотация)</td>
+      <td class="math">L ∘ P ∘ S</td>
+      <td>6, 7</td>
+      <td>Композиция преобразований: <code>LPS x = L (P (SS x))</code>.</td>
+      <td><span class="ok">Соответствует</span>. Порядок применения: сначала S, затем P, затем L.</td>
+    </tr>
+
+    <tr>
+      <td class="cat" rowspan="4">Функция сжатия</td>
+      <td><code>K</code> (160)</td>
+      <td class="math">K<sub>1</sub>,…,K<sub>13</sub></td>
+      <td>(9), (10)</td>
+      <td><span class="math">K₁ = k</span>,
+          <span class="math">K<sub>i</sub> = LPS(K<sub>i−1</sub> ⊕ C<sub>i−1</sub>)</span>.
+          В файле <code>K 0 k = k</code>, то есть <code>K i</code> соответствует
+          <span class="math">K<sub>i+1</sub></span> ГОСТ.</td>
+      <td><span class="ok">Соответствует</span>. Индексация с нуля; <code>K 12</code> — это
+          <span class="math">K₁₃</span>.</td>
+    </tr>
+    <tr>
+      <td><code>e</code> (166)</td>
+      <td class="math">LPSX[K<sub>i</sub>]…LPSX[K₁](m)</td>
+      <td>(8)</td>
+      <td>Внутренняя цепочка раундов:
+          <code>e 0 k m = m</code>,
+          <code>e (S i) k m = LPS (K i k ⊕ e i k m)</code>.
+          Иными словами, <code>e 12</code> применяет
+          <span class="math">LPSX[K₁₂]…LPSX[K₁]</span>.</td>
+      <td><span class="ok">Соответствует</span> внутренней части формулы для E.</td>
+    </tr>
+    <tr>
+      <td><code>E</code> (172)</td>
+      <td class="math">E(K, m)</td>
+      <td>(8)</td>
+      <td><code>E k m = K 12 k ⊕ e 12 k m</code>, то есть
+          <span class="math">X[K₁₃] ∘ LPSX[K₁₂] ∘ … ∘ LPSX[K₁](m)</span>.</td>
+      <td><span class="ok">Соответствует</span> формуле
+          <span class="math">E(K,m) = X[K₁₃] LPSX[K₁₂]…LPSX[K₁](m)</span>.</td>
+    </tr>
+    <tr>
+      <td><code>g</code> (175)</td>
+      <td class="math">g<sub>N</sub>(h, m)</td>
+      <td>(7), (8)</td>
+      <td><code>g N (h, m) = E (LPS (h ⊕ N)) m ⊕ h ⊕ m</code>.</td>
+      <td><span class="ok">Соответствует</span> функции сжатия ГОСТ дословно.</td>
+    </tr>
+
+    <tr>
+      <td class="cat">Прочее</td>
+      <td><code>collision</code> (180)</td>
+      <td>—</td>
+      <td>—</td>
+      <td>Определение коллизии функции: <span class="math">x ≠ y ∧ f(x) = f(y)</span>.
+          Используется в заданиях, а не в спецификации хэширования.</td>
+      <td><span class="none">Не является частью ГОСТ</span>; вспомогательное понятие.</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="note">
+  <h2>Ключевые наблюдения</h2>
+  <ul>
+    <li><b>Полное соответствие преобразований.</b> Все содержательные функции ГОСТ
+        (π, τ, A, C, S, P, L, K, E, g) реализованы в <code>Streebog.v</code> и совпадают
+        с формулами (1)–(10) стандарта.</li>
+    <li><b>Сдвиг индексации.</b> В файле массивы <code>C'</code> и рекурсии <code>K</code>,
+        <code>e</code> индексируются с нуля: <code>C 0 = C₁</code>, <code>K 0 = K₁</code>,
+        <code>K 12 = K₁₃</code>. Это не меняет вычислений, но требует внимания при сверке.</li>
+    <li><b>Представление V<sub>512</sub>.</b> Вместо списка бит используется подтип
+        <code>{x : Z | −1 &lt; x &lt; 2⁵¹²}</code>; соответствие с векторами ГОСТ
+        устанавливается отображениями <code>toZ</code>/<code>repr</code>, аналогичными
+        <span class="math">Int<sub>512</sub></span>/<span class="math">Vec<sub>512</sub></span>.</li>
+    <li><b>Порядок бит.</b> Списки бит в <code>toZ</code> и фрагменты в <code>Zsplit</code>
+        используют little-endian порядок (младший бит/байт — первым), что согласовано
+        с нумерацией компонент вектора в ГОСТ «справа налево, начиная с нуля».</li>
+    <li><b>Отсутствует в <code>Streebog.v</code>:</b> сама процедура вычисления хэш-кода
+        (этапы 1–3, п. 8). Вспомогательные функции <code>Zsplit</code>, <code>Zjoin</code>,
+        <code>with_chunks</code>, <code>toV</code>, <code>of_nat</code> и
+        <code>collision</code> не имеют прямых аналогов в стандарте. Функция
+        <code>H512</code> только объявлена (с <code>Admitted</code>) в файле <code>Task.v</code>.</li>
+  </ul>
+</div>
+
+</body>
+</html>

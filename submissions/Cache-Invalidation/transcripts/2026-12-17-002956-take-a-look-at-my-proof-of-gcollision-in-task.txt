@@ -1,0 +1,133 @@
+ ▐▛███▛█   Claude Code v2.1.350
+▝▜██████▀  Opus 5.5 with medium effort · Claude Pro
+ ▝▝   ▝▝   ~/Programming/Veha2026-Cache-Invalidation/Rocq
+
+
+❯ Take a look at my proof of g_collision in @Task.v. It takes a long-long time  
+  to check. Can it be sped up?                                                  
+  ⎿  Read Task.v (170 lines)
+
+  Listed 1 directory, ran 2 shell commands (ctrl+o to expand)
+
+❯ FYI: even if you find a way, do not modify anything in the original files     
+
+● I won't change your files; everything I run goes in the scratchpad, and any
+  change will come to you as a suggestion. I'm checking the inequality branch
+  while the vm_compute test runs. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● inversion H ran past five minutes before I stopped it, so the inequality
+  branch is at least part of the slowdown. I'm testing a version that compares
+  only the m parts as plain numbers next. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● The inequality branch now takes 0.04 s. My first background test still
+  contains the slow inversion, so I'll stop it and time the complete fast proof.
+
+● Stop Task
+  ⎿  cd /tmp/claude-1000/s/329437262461/scratchpad &&
+     R=/home/alexey/Programming/Veha2026-Cache-Invalidation/Rocq
+     head -122 $R/Task.v > base.v… · stopped
+
+  Ran 1 shell command (ctrl+o to expand)
+
+❯ Sorry, I forgot to save my file, I had my own fast inequality proof already.  
+  I saved it now                                                                
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Thanks, I see the saved version. Your inequality proof (f_equal snd twice,
+  then discriminate) is fine. That leaves reflexivity in the second branch as
+  the slow step. A full test using vm_compute; reflexivity there is running in
+  the scratchpad now; I'll report the timings when it finishes.
+
+✻ Cooked for 14m 34s · done 0:20
+
+● Background command "Time the complete fast proof including Qed" completed
+  (exit code 0)
+
+  Read 1 file (ctrl+o to expand)
+
+● The full test hit my 500-second timeout, so vm_compute is slow too. That's
+  unexpected for the VM, so I'll time the parts separately.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Each LPS takes about 0.06 s under vm_compute, so the hash computation should
+  only take seconds; I suspect the slowdown is normalizing the proof parts of
+  the V512 values. I'll drop the final repr and compare just the underlying Z
+  numbers to avoid it. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● The tactic-time computation took about 10 s and the kernel's recheck at Qed
+  another 10 s, bringing the run from over 8 minutes to about 20 s. Next I'll
+  try skipping the tactic-time computation and also test native_compute. 
+  · summary
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● I got g_collision down from 8+ minutes to about 20 seconds, counting the time
+  Qed takes. I tested this only on a scratchpad copy; your files are untouched.
+
+  What was slow
+
+  Your inequality branch is fast. The slow part is reflexivity on g N1 (h1, m1) 
+  = g N2 (h2, m2):
+
+  - Plain reflexivity has Rocq reduce both sides step by step without compiling
+    them, which is very slow for Streebog's arithmetic. The check is then done
+    again at Qed.
+  - vm_compute; reflexivity doesn't help on its own. I stopped it after more
+    than 8 minutes. My best guess is that the time goes into fully computing the
+    proof part of each V512 value (the -1 < x < modulus proof inside repr), not
+    the number itself.
+
+  The fix
+
+  Every ⊕ ends in repr (Z.lxor …). So you can strip the last repr with f_equal 
+  repr and compare only the two Z numbers, where vm_compute runs fast:
+
+    - cbv beta iota delta [g xor]; apply (f_equal repr).
+      vm_compute. reflexivity.
+  Qed.
+
+  cbv beta iota delta [g xor] only unfolds g and ⊕ so the outer repr becomes
+  visible; it computes nothing heavy. apply (f_equal repr) turns the goal into
+  an equality of two Z values. Use apply (f_equal repr) rather than plain
+  f_equal, because f_equal might split further or try a slow reflexivity on its
+  own.
+
+  Timings
+
+  ┌──────────────────────────────┬──────────────────────────────────────────┐
+  │           Version            │                   Time                   │
+  ├──────────────────────────────┼──────────────────────────────────────────┤
+  │ inversion H (inequality      │ over 5 min (stopped)                     │
+  │ branch, earlier version)     │                                          │
+  ├──────────────────────────────┼──────────────────────────────────────────┤
+  │ vm_compute; reflexivity on   │ over 8 min (stopped)                     │
+  │ the whole V512 equality      │                                          │
+  ├──────────────────────────────┼──────────────────────────────────────────┤
+  │ Fix above                    │ 9.8 s vm_compute + 9.8 s Qed ≈ 20 s      │
+  ├──────────────────────────────┼──────────────────────────────────────────┤
+  │ Fix with vm_cast_no_check    │ 19.6 s at Qed, no faster                 │
+  ├──────────────────────────────┼──────────────────────────────────────────┤
+  │                              │ not available: your Rocq is built        │
+  │ native_compute               │ without the native compiler, so it falls │
+  │                              │  back to the VM                          │
+  └──────────────────────────────┴──────────────────────────────────────────┘
+
+  Why 20 s is about the floor without changing Streebog.v
+
+  Each LPS takes about 0.06 s in the VM. E recomputes the key schedule from
+  scratch at each step: e i calls K i, and K isn't cached. That makes roughly 90
+  LPS calls per g, or about 10 s for the two sides. Getting below that would
+  mean a faster definition of E plus a proof that it equals the original. That's
+  probably not worth it for a 20-second check.
+
+✻ Cooked for 2m 7s · done 0:26
+
+※ recap: You wanted `g_collision` in Task.v to check faster, and a scratchpad test brought it from over 8 minutes to about 20 seconds without touching your files. Next, paste the suggested `reflexivity` replacement into Task.v yourself if you want it. (turn off recaps in /config)

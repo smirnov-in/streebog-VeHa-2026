@@ -1,0 +1,16 @@
+*~
+\#*\#
+
+.direnv
+.helix
+.envrc.local
+
+*.vo
+*.vok
+*.vos
+*.vos
+*.aux
+
+.lia.cache
+*.glob
+.assumptions.log
